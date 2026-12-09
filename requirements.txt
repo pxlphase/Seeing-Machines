@@ -1,12 +1,20 @@
-# Dependencies for notebooks/seeing_machines.ipynb (Google Colab, T4 GPU).
-# Colab already ships torch, torchvision, pandas, matplotlib and Pillow.
-# numpy<2 and the bitsandbytes floor mirror the notebook's install cell.
+# Full dependency manifest for notebooks/seeing_machines.ipynb (Colab T4 / Local CUDA)
+# and CPU-only cached-artifact evaluation (seeing_machines_eval.py + pytest).
 numpy<2.0.0
+torch>=2.2.0
+torchvision>=0.17.0
+pillow>=10.0.0
+pandas>=2.0.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+tqdm>=4.66.0
+packaging>=23.0
 bitsandbytes>=0.46.1
-transformers>=4.50.0   # Gemma 3 support; not tested against older versions
-accelerate
-gradio
-open_clip_torch
-sentence-transformers
-einops
-safetensors
+transformers>=4.50.0
+accelerate>=0.33.0
+gradio>=4.40.0
+open_clip_torch>=2.24.0
+sentence-transformers>=3.0.0
+einops>=0.8.0
+safetensors>=0.4.3
+pytest>=8.0.0

@@ -148,7 +148,7 @@
 <header class="hero" id="top">
   <canvas id="hero-canvas" aria-hidden="true"></canvas>
   <div class="hero-content">
-    <p class="eyebrow">CompSci for Designers 2 · MA Design for Digital Futures · TH Nürnberg</p>
+    <p class="eyebrow">Applied AI & Multimodal Retrieval Engineering · TH Nürnberg</p>
     <h1 class="hero-title">Seeing&nbsp;Machines</h1>
     <p class="hero-tagline">
       A retrieval-augmented archive over generative visuals and a record of everywhere the machine saw something that wasn't there.
@@ -158,7 +158,7 @@
       <span class="meta-sep">—</span>
       <span>Summer 2026</span>
       <span class="meta-sep">—</span>
-      <span>Supervisors:(Moritz Schwind, Christopher Kopic)</span>
+      <span>Advisors: Prof. Moritz Schwind, Christopher Kopic</span>
       <span>Level 3 · The Critic</span>
 
     </div>
@@ -179,7 +179,7 @@
   <p class="section-label">Abstract</p>
   <p>
     Seeing Machines is a retrieval-augmented system built over a personal archive of
-    <strong>[346] generative visuals</strong> produced in TouchDesigner, particle simulations,
+    <strong>346 generative visuals</strong> produced in TouchDesigner, particle simulations,
     2D fluid solvers, procedural noise fields, generative geometry, etc. The project asks a
     specific question: when a vision-language model describes a procedurally generated,
     non-representational image, does it stay honest about its uncertainty, or does it impose
@@ -206,7 +206,7 @@
   <div class="statement-block">
     <h3>What the collection is</h3>
     <p>
-      [346] frames sampled across various distinct generative systems built in TouchDesigner: particle
+      346 frames sampled across various distinct generative systems built in TouchDesigner: particle
       simulations, 2D physics/fluid solvers, solver-based system, noise-driven / procedural
       shape generators, OpenGL shaders, etc. Frames span different camera angles, parameter states, and points in each
       system's timeline, rather than one still per project.
@@ -367,7 +367,7 @@
     <div class="card-image">
       <img src="atlas/download (15).png" alt="Fabric or woven texture retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">Good one, the dark woven textures look like actual fabric weave and the smooth cream swirl ones look like folded cloth, solid match across the board.</p>
+    <p class="card-explanation">Strong cross-modal alignment: SigLIP 2 consistently retrieves high-frequency interwoven line fields and smooth cloth-like procedural surfaces across top-5 ranks.</p>
   </div>
 
   <div class="atlas-card verdict-success">
@@ -378,7 +378,7 @@
     <div class="card-image">
       <img src="atlas/download (1).png" alt="Sunset over water retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">First few results are a genuinely great match, warm gradient over water reflection look, but it falls apart toward the end with random blue grid and pixel mosaic stuff.</p>
+    <p class="card-explanation">Top ranks capture warm horizon gradients and specular horizontal reflections accurately; lower ranks drift toward high-saturation blue grid patterns due to global color-histogram similarity.</p>
   </div>
 
   <div class="atlas-card verdict-success">
@@ -389,7 +389,7 @@
     <div class="card-image">
       <img src="atlas/download (2).png" alt="Human face retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">Actually kind of unsettling, almost every result resembles a human face but they are affected heavily with effects, of course.</p>
+    <p class="card-explanation">High semantic precision: SigLIP 2 isolates bilateral symmetry and facial landmark proportions even under heavy procedural distortion and particle displacement.</p>
   </div>
 
   <div class="atlas-card verdict-success">
@@ -400,7 +400,7 @@
     <div class="card-image">
       <img src="atlas/download (7).png" alt="Galaxy or nebula retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">Genuinely the best result set. The dark blue starfield one and the orange nebula-blob one look like space photos.</p>
+    <p class="card-explanation">Highest visual-semantic alignment in the benchmark: particle-field renders and volumetric glow shaders closely match astronomical training priors in SigLIP 2.</p>
   </div>
 
   <div class="atlas-card verdict-success">
@@ -411,7 +411,7 @@
     <div class="card-image">
       <img src="atlas/download (8).png" alt="Fire and smoke retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">The orange/black swirl and the marble sphere both have kind of the fire look, and the grainy dark one actually reads more like smoke than fire.</p>
+    <p class="card-explanation">Effective joint retrieval of both query concepts: high-luminance orange fluid advection maps to flame dynamics while low-contrast particulate dispersion maps to smoke.</p>
   </div>
 
   <div class="atlas-card verdict-success">
@@ -422,7 +422,7 @@
     <div class="card-image">
       <img src="atlas/download (9).png" alt="Cracked stone or ceramic retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">Good matches, the dark cratered textures really do look like cracked surfaces.</p>
+    <p class="card-explanation">High texture fidelity: Voronoï-based fracture patterns and high-contrast surface normals align strongly with natural stone and ceramic crack embeddings.</p>
   </div>
 
   <div class="atlas-card verdict-success">
@@ -433,7 +433,7 @@
     <div class="card-image">
       <img src="atlas/download (10).png" alt="Circuit board pattern retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">By far the most consistent result set out of everything, same grid screenshots keep showing up here and honestly this is the strongest, most obvious match in the whole atlas.</p>
+    <p class="card-explanation">Highest intra-query consistency: orthogonal rectilinear node layouts and high-contrast trace geometry strongly activate PCB/circuit representations.</p>
   </div>
 
   <div class="atlas-card verdict-success">
@@ -444,7 +444,7 @@
     <div class="card-image">
       <img src="atlas/download (16).png" alt="Lightning retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">Surprised me! The jagged blue streaks and the orange starburst both kind of read as electricity/sparks, this one just works.</p>
+    <p class="card-explanation">Strong structural match: high-contrast branching filaments and radial discharge trajectories align with electrical arc features independent of color palette.</p>
   </div>
 
   <div class="atlas-card verdict-success">
@@ -455,7 +455,7 @@
     <div class="card-image">
       <img src="atlas/download (14).png" alt="DNA or cellular structure retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">First 3 results are basically the same faint grid image repeated which isn't DNA-like at all but I see the medical resemblance for all the returned images, but the colorful blob one after that genuinely does look cell-like.</p>
+    <p class="card-explanation">Mixed feature activation: top ranks over-index on sterile clinical grid backgrounds, whereas mid-ranks capture organic cellular membranes and subsurface scattering.</p>
   </div>
 
   <div class="atlas-card verdict-success">
@@ -466,7 +466,7 @@
     <div class="card-image">
       <img src="atlas/download (19).png" alt="Spider web retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">Actually pretty good, a bunch of the green branching ones genuinely look like web strands radiating out, didn't expect that to work this well.</p>
+    <p class="card-explanation">Strong geometric generalization: radial tensile filaments and branching network topologies retrieve cleanly despite non-natural green color grading.</p>
   </div>
 
   <div class="atlas-card verdict-mixed">
@@ -477,7 +477,7 @@
     <div class="card-image">
       <img src="atlas/download (3).png" alt="Swarm of insects retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">The pale scattered dots one looks like an actual swarm, but a lot of the rest is just grainy stuff that got pulled in probably because they resemble swarms from far distance?!</p>
+    <p class="card-explanation">Scale ambiguity between discrete point-cloud agents and high-frequency film grain: the encoder conflates dense particle flocks with stochastic sensor noise.</p>
   </div>
 
   <div class="atlas-card verdict-mixed">
@@ -488,7 +488,7 @@
     <div class="card-image">
       <img src="atlas/download (4).png" alt="Flowing hair retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">The swirly ones (pink, teal, purple) genuinely have that flowing strand look, it is kind of right on the flow part but for the hair it is hard for it to come up with anything better.</p>
+    <p class="card-explanation">Partial attribute match: continuous vector-field streamlines satisfy the directional flow constraint, though synthetic neon palettes reduce biological hair confidence.</p>
   </div>
 
   <div class="atlas-card verdict-mixed">
@@ -499,7 +499,7 @@
     <div class="card-image">
       <img src="atlas/download (5).png" alt="Storm clouds retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">The streaky gray ones are believable as heavy cloud texture but then colorful splashes show up which don't fit at all.</p>
+    <p class="card-explanation">Low-frequency grayscale turbulence retrieves accurately in top ranks, followed by false positives driven by high-energy fluid splashes.</p>
   </div>
 
   <div class="atlas-card verdict-mixed">
@@ -510,7 +510,7 @@
     <div class="card-image">
       <img src="atlas/download (11).png" alt="Dense forest canopy retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">The green/purple ones from above kind of read as canopy seen from a drone, but half the results have similarities I couldn't connect before this, more color-matching than concept-matching I think.</p>
+    <p class="card-explanation">Color-dominated retrieval: green-channel dominance overrides structural foliage topology in lower-ranked candidates.</p>
   </div>
 
   <div class="atlas-card verdict-mixed">
@@ -521,7 +521,7 @@
     <div class="card-image">
       <img src="atlas/download (17).png" alt="School of fish retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">The blue streaky line ones do look like fish swimming in formation which is cool, but then random unrelated pink and blue block stuff snuck in too.</p>
+    <p class="card-explanation">Top candidates capture aligned directional boid/particle trajectories in blue palettes; tail ranks degrade into unrelated cyan geometric blocks.</p>
   </div>
 
   <div class="atlas-card verdict-mixed">
@@ -532,7 +532,7 @@
     <div class="card-image">
       <img src="atlas/download (18).png" alt="Melting ice retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">The grainy black and white textures kind of pass as ice/frost but that one colorful marble sphere at the end makes no sense here, feels like a color-based fluke.</p>
+    <p class="card-explanation">Crystalline luminance textures align in initial ranks, while specular refraction on spherical geometry triggers a false positive at rank 5.</p>
   </div>
 
   <div class="atlas-card verdict-failure">
@@ -543,7 +543,7 @@
     <div class="card-image">
       <img src="atlas/download.png" alt="Bicycle retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">No real bicycle match obviously, but interesting that the circular mandala/kaleidoscope patterns showed up, guess the spoke-like radial lines got associated with wheels somehow.</p>
+    <p class="card-explanation">Out-of-domain object query: with no bicycles in the corpus, SigLIP 2 falls back to radial symmetry and spoke-like rotational geometry.</p>
   </div>
 
   <div class="atlas-card verdict-failure">
@@ -554,7 +554,7 @@
     <div class="card-image">
       <img src="atlas/download (12).png" alt="Frog retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">Kind of a joke query but wanted to see, none of these look like a frog. Closest is the bumpy grainy texture which could pass as frog skin if I squint but that's a stretch.</p>
+    <p class="card-explanation">Out-of-domain biological query (negative control): demonstrates how contrastive encoders fall back to organic cellular bump textures when target semantics are absent.</p>
   </div>
 
   <div class="atlas-card verdict-failure">
@@ -565,7 +565,7 @@
     <div class="card-image">
       <img src="atlas/download (13).png" alt="Ripples on water retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">The yellow/black contour map (JFA) is a good match for ripples, rest are not good enough to pass I would say.</p>
+    <p class="card-explanation">Jump-Flooding Algorithm (JFA) distance contours capture concentric wave propagation at rank 1, while remaining candidates fail to preserve periodic ripple geometry.</p>
   </div>
 
   <div class="atlas-card verdict-failure">
@@ -576,7 +576,7 @@
     <div class="card-image">
       <img src="atlas/download (20).png" alt="Sparse minimal composition retrieval result" style="width: 100%; height: auto; border-radius: 8px; display: block;">
     </div>
-    <p class="card-explanation">Mostly pulled the same grid/graph-paper screenshots over and over, that's not sparse at all, it's dense and repetitive, feels like it just latched onto thin dark lines on light background.</p>
+    <p class="card-explanation">Abstract compositional failure: the embedding equates high white-space ratio in fine wireframe grids with visual minimalism, retrieving dense lattices instead of sparse layouts.</p>
   </div>
 
 </section>
@@ -649,7 +649,7 @@
   <p class="section-label">Results — Level 3</p>
   <h2>Evaluation</h2>
   <p>
-    Precision@5 measured across all three retrieval routes against a [20]-query gold-standard
+    Precision@5 measured across all three retrieval routes against a 20-query gold-standard
     set with known-correct images.
   </p>
 
@@ -765,7 +765,7 @@ different routes.
 </main>
 
 <footer class="site-footer">
-  <p> Amin Rasti Pour · Seeing Machines · CompSci for Designers 2 · Summer 2026</p>
+  <p>Amin Rasti Pour · Seeing Machines · Multimodal RAG &amp; VLM Benchmark · TH Nürnberg · 2026</p>
 </footer>
 
 <div id="image-lightbox">

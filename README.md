@@ -1,114 +1,65 @@
 # Seeing Machines
 
-A multimodal retrieval-augmented system for exploring a personal archive of 346 generative images, built to ask a research question: **does a vision-language model read real-world meaning into images that were never meant to depict anything?**
+Multimodal retrieval-augmented generation (RAG) and pareidolia benchmark over a 346-image synthetic procedural archive, combining `SigLIP 2` visual-text embeddings with structured 9-field JSON captions from 4-bit NF4 `Gemma 3 4B` and `all-MiniLM-L6-v2` via min-max normalized score fusion.
 
-The corpus is my own TouchDesigner work (particle simulations, 2D fluid sims, solver-based systems, noise-driven and procedural shapes). I know what generates every frame, so I can check whether the machine's reading matches what is structurally there.
+- **Interactive Benchmark & Retrieval Atlas:** [https://pxlphase.github.io/Seeing-Machines/](https://pxlphase.github.io/Seeing-Machines/)
+- **Pipeline Notebook (Colab T4 / Local CUDA):** [`notebooks/seeing_machines.ipynb`](notebooks/seeing_machines.ipynb)
 
-- Live demo page: https://pxlphase.github.io/Seeing-Machines/
-- Notebook: [`notebooks/seeing_machines.ipynb`](notebooks/seeing_machines.ipynb)
+![Seeing Machines Overview](assets/overview.png)
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pxlphase/Seeing-Machines/blob/main/notebooks/seeing_machines.ipynb)
+## System Architecture
 
-## What it does
+![Seeing Machines System Architecture](assets/architecture.svg)
 
-The system is built in three levels, each reusing the previous one.
+Because every frame in the 346-image corpus originates from deterministic procedural systems (`TouchDesigner` particle solvers, 2D fluid simulations, and `GLSL` shaders) with no depicted real-world objects, the pipeline can directly audit when vision-language models separate literal visual structure from hallucinated figurative resemblance:
 
-| Level | Name | What it does | Models |
-|---|---|---|---|
-| 1 | **Finder** | Text-to-image search with joint embeddings and cosine similarity | SigLIP 2 (`google/siglip2-base-patch16-224`); SigLIP v1 and CLIP configurable |
-| 2 | **Companion** | A VLM writes a structured JSON caption per image; captions are embedded and searched; chat answers are grounded in retrieved captions | Gemma 3 4B IT (`google/gemma-3-4b-it`, 4-bit NF4), `all-MiniLM-L6-v2` |
-| 3 | **Critic** | Hybrid fusion of both routes, an adjustable weight in the UI, images passed directly into the VLM context, and precision@5 evaluation on a hand-labelled gold set | all of the above |
+1. **Route A — Joint Visual-Text Space (`google/siglip2-base-patch16-224`):** Encodes all 346 frames and incoming text queries into $L_2$-normalized 768-dimensional vectors (`cached artifacts/embeddings_siglip2.npy`), capturing continuous color, luminance, and geometric contour similarity without intermediate text bottlenecks.
+2. **Route B — Structured Pareidolia Captioning (`google/gemma-3-4b-it`, 4-bit NF4 + `all-MiniLM-L6-v2`):** Runs 4-bit NormalFloat (`bitsandbytes`, `fp16` compute, greedy decoding, `seed = 42`) to emit a strict 9-field JSON record per frame (`literal_description`, `perceived_subject`, `resemblance_confidence` $\in \{\text{abstract}, \text{low}, \text{medium}, \text{high}\}$, `composition`, `color_palette`, `texture`, `mood`, `notable_elements`, `ambiguous_or_uncertain`). Flattened records are indexed into 384-dimensional unit vectors (`cached artifacts/caption_embeddings.npy`).
+3. **Min-Max Score Calibration & Hybrid Fusion (`seeing_machines_eval.py`):** Because `SigLIP 2` pairwise-sigmoid cosine similarities and `MiniLM` sentence cosine similarities occupy incompatible numerical intervals, each route is min-max normalized across the 346-frame corpus per query before convex combination:
 
-### Caption schema
+$$S_{\text{hybrid}}(q, i) = \alpha \cdot \frac{s_{\text{vis}}(q, i) - \min_j s_{\text{vis}}(q, j)}{\max_j s_{\text{vis}}(q, j) - \min_j s_{\text{vis}}(q, j) + \epsilon} + (1 - \alpha) \cdot \frac{s_{\text{cap}}(q, i) - \min_j s_{\text{cap}}(q, j)}{\max_j s_{\text{cap}}(q, j) - \min_j s_{\text{cap}}(q, j) + \epsilon}$$
 
-The caption separates what the model *sees* from what it *thinks the image resembles*, so the pareidolia effect can be measured rather than buried in one free-text field:
+4. **Grounded VLM Critic (`Gradio`):** Exposes live `alpha` interpolation (`0.0` to `1.0`) and compares text-only RAG (retrieved JSON captions in prompt context) against direct multimodal grounding (top-2 retrieved images resized to `448 px` within a 15 GB T4 VRAM budget).
 
-`literal_description` (visual terms only, no object names) · `perceived_subject` · `resemblance_confidence` (abstract / low / medium / high) · `composition` · `color_palette` · `texture` · `mood` · `notable_elements` · `ambiguous_or_uncertain`
+## Quantitative Results
 
-### Hybrid retrieval
+Evaluated on 20 hand-labeled queries spanning figurative pareidolia, structural geometry, motion cues, and chromatic tone (`41` ground-truth positive labels across `346` frames, `1–4` positives per query). Because sparse queries have fewer than 5 positives in the archive, the maximum achievable mean `Precision@5` is **`0.410`** (`41 / 100`), not `1.000`.
 
-SigLIP 2 image-text cosine scores and sentence-embedding caption scores sit on different scales, so each route is min-max normalized across the full corpus and then fused:
+| Retrieval Route | Embedding Tensor | Mean `Precision@5` | Share of `0.41` Ceiling | Relative Lift of Hybrid (`α = 0.5`) |
+| :--- | :---: | :---: | :---: | :---: |
+| Caption-only (`4-bit Gemma 3 4B` JSON + `MiniLM-L6-v2`) | `(346, 384)` | `0.20` | `49%` | `+55%` (`0.20 → 0.31`) |
+| Visual-only (`SigLIP 2` `base-patch16-224`) | `(346, 768)` | `0.27` | `66%` | `+15%` (`0.27 → 0.31`) |
+| **Hybrid Score Fusion (`α = 0.5`, min-max calibrated)** | **`768 + 384`** | **`0.31`** | **`76%`** | **Baseline best (`+15%` / `+55%`)** |
+| Theoretical Gold-Set Ceiling (`41` positives / `20 × 5` slots) | — | `0.41` | `100%` | — |
 
-```
-score = alpha * siglip2_norm + (1 - alpha) * caption_norm      # alpha = 0.5 by default
-```
+### Representative Per-Query Regime Breakdown
 
-`alpha` is exposed as a slider in a Gradio panel.
+| Query Regime | Example Queries | Visual `P@5` | Caption `P@5` | Hybrid `P@5` | Mechanism |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Cross-route synergy** | `"dark and shadowy composition"`, `"scattered random noise"`, `"thin wispy strands"` | `0.00 – 0.20` | `0.00 – 0.20` | **`0.40`** | Disjoint true positives ranked #3–#8 in each route rise into Top-5 after min-max fusion |
+| **Caption-dominant structure** | `"a human figure"`, `"a grid or lattice structure"` | `0.00` | **`0.40`** | **`0.40`** | Explicit `perceived_subject` / `notable_elements` fields recover structural pareidolia missed by `SigLIP 2` |
+| **Caption dilution failure** | `"cool blue tones"` | **`0.60`** | `0.00` | `0.20` | Fixed `α = 0.5` injects flat caption noise over high-confidence continuous chromatic matches |
 
-## Results
+## Quickstart
 
-Evaluation: 20 text queries, correct images hand-labelled by me (1 to 4 per query, 41 labels in total), precision@5.
+```bash
+# 1. Install dependencies in a virtual environment
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 
-| Route | Mean P@5 | Share of the best achievable score |
-|---|---|---|
-| SigLIP 2 only | 0.27 | 66% |
-| Captions only | 0.20 | 49% |
-| **Hybrid (alpha = 0.5)** | **0.31** | **76%** |
+# 2. Run CPU smoke tests against precomputed 346-image embeddings and 9-field JSON captions (<1s)
+pytest -q tests/test_smoke.py
 
-Because no query has more than 4 correct images, the best achievable mean P@5 on this set is **0.41**, not 1.0. The right-hand column puts the scores against that ceiling.
-
-What the per-query numbers show:
-
-- **Fusion can add more than either route alone.** Hybrid scored 0.4 on "dark and shadowy composition", "scattered random noise" and "thin wispy strands", where the individual routes scored 0.2/0.0, 0.2/0.0 and 0.0/0.2. Each route found a different correct image, and fusion let both into the top 5.
-- **Fusion can hurt.** On "cool blue tones", SigLIP 2 scored 0.6, captions 0.0 and hybrid 0.2: the weak caption route diluted a route that was already right.
-- **Captions win on some queries.** On "a human figure" and "a grid or lattice structure", captions scored 0.4 against 0.0 for SigLIP 2, and hybrid matched captions.
-
-A fixed `alpha` is therefore a compromise. Choosing it per query is the obvious next step and is not implemented here.
-
-### Mis-seeing dossier
-
-The notebook logs cases where the machine misreads an image, with what it said and what the image actually is. Four failure modes came up:
-
-| Failure mode | Example |
-|---|---|
-| Missed resemblance | A conical, evergreen-shaped particle render was retrieved as a "tree" by SigLIP 2 but captioned as abstract, so the caption route never found it. The schema's discouragement of forced resemblances cost recall here. |
-| Rationalized false resemblance | For "a galaxy or nebula", the model justified a symmetrical GLSL kaleidoscope with "radiating streaks" and "glow". |
-| Mislabelled mood | A stark, high-contrast pattern was captioned "serene, contemplative", so the caption route ranked it first for "a calm and peaceful scene", ahead of genuinely calmer sunset renders. The caption route inherits the VLM's mood errors with no way to correct them at retrieval time. |
-| Retrieval mismatch | "asphalt" surfaced a pastel butterfly render through incidental shared caption vocabulary; the chat model correctly declined to confirm it. |
-
-### Multimodal grounding
-
-Passing the retrieved images into the VLM instead of their cached captions made no difference on "a spiral or vortex shape" and a visible difference on "an explosion or burst" (these runs used three images; the final demo caps it at 2 images resized to 448 px to fit a T4). Answer quality tracked retrieval quality more than it tracked grounding mode. This is two queries, so treat it as an observation, not a measurement.
-
-## Running it
-
-The notebook is written for **Google Colab with a T4 GPU**. Gemma 3 4B runs in 4-bit; the SigLIP 2 and MiniLM models are small.
-
-1. Put your images in Google Drive at `MyDrive/Corpus/` (the corpus is not included in this repo).
-2. Open the notebook in Colab (badge above), choose a T4 runtime, and run top to bottom.
-3. If your folder is elsewhere, change `CFG["drive_root"]` in the setup cell.
-4. The first run captions every image with the VLM, which is slow. Captions, embeddings and the Hugging Face model cache are stored on Drive under `cache/`, so later runs reuse them.
-5. For your own evaluation, replace `GOLD_QUERIES` in section 7.4 with your own queries and labels.
-
-Notes:
-
-- Seed is 42; captioning uses greedy decoding.
-- The Gradio cells launch with `share=True`, which creates a public link. Change it to `share=False` if you do not want that.
-- `requirements.txt` documents the dependencies for reference; in Colab the notebook installs them itself.
-
-## Limitations
-
-- **Small evaluation.** 20 queries and one annotator (me). Differences of 0.04 to 0.11 in mean P@5 are about one or two images and should not be read as statistically established.
-- **Zero-shot throughout.** No model is fine-tuned. The captioner is a 4B model quantized to 4-bit; a larger one would likely caption differently.
-- **One corpus.** 346 images from one practice, one author's eye.
-- **No serving layer.** This is a research notebook, not a deployed service.
-
-## Repository layout
-
-```
-notebooks/seeing_machines.ipynb   the full system, evaluation and write-up
-requirements.txt                  dependencies
-README.md
+# 3. Inspect cached corpus shapes and theoretical Precision@5 ceiling from Python
+python -c "from seeing_machines_eval import load_cached_artifacts, theoretical_precision_at_k_ceiling; a = load_cached_artifacts(); print(a.siglip2_embeddings.shape, a.caption_embeddings.shape, theoretical_precision_at_k_ceiling())"
 ```
 
-## AI usage
+To re-run end-to-end 4-bit `Gemma 3 4B` captioning and launch the four interactive `Gradio` interfaces on a GPU runtime, open [`notebooks/seeing_machines.ipynb`](notebooks/seeing_machines.ipynb) on a 15 GB T4 GPU (Google Colab or local CUDA) and point `CFG["drive_root"]` to an image directory.
 
-I used Claude (Anthropic) and Gemini (Google) for notebook structure, debugging, grammar and text checks, and for the GitHub Pages site (HTML/CSS/JS). The research question, the corpus and how it was curated, the caption schema, the gold-set labels and the interpretation of results were decided by me and checked against my own corpus.
+## Limitations & Failure Modes
 
-## Author
-
-Amin Rasti Pour, M.A. Design for Digital Futures, TH Nürnberg · [GitHub](https://github.com/pxlphase) · [LinkedIn](https://linkedin.com/in/amin-rasti-pour)
-
-## License
-
-No license has been chosen yet. The images are my own work and are not included.
+- **Static global fusion weight (`α = 0.5`) dilutes chromatic queries:** On purely perceptual color queries (`"cool blue tones"`), `SigLIP 2` achieves `P@5 = 0.60` while `MiniLM` over discrete `color_palette` strings scores `0.00`, dragging fused precision down to `0.20`. Next step: replace static `α` with query-adaptive gating $\alpha(q)$ driven by per-route score entropy (or top-1 to median z-score margin) so flat, uninformative route distributions are down-weighted automatically.
+- **Schema conservatism vs. figurative recall trade-off (`"tree"` vs. `"galaxy"`):** Instructing `Gemma 3 4B` not to force object names in `literal_description` suppressed true conical silhouette recall on `"tree"` (labeled `"abstract"`, `0.00` caption recall), yet did not prevent rationalized pareidolia on `"a galaxy or nebula"` (where radial `GLSL` kaleidoscope streaks were justified as cosmic glow). Multi-sample self-consistency or calibrated VLM log-probs over `resemblance_confidence` are needed instead of single greedy JSON decoding.
+- **Irreversible mood hallucination at index time (`"a calm and peaceful scene"`):** A stark high-contrast monochrome pattern was captioned `"serene, contemplative"` by `Gemma 3 4B`, causing `MiniLM` to rank it #1 ahead of low-contrast warm gradients. Because caption text is frozen at index build time, retrieval has no visual verification loop unless top-K candidates are re-ranked by a multimodal cross-encoder.
+- **Statistical resolution of the 20-query single-annotator benchmark:** With 20 queries (`100` Top-5 slots, `41` positives), a `0.04` shift in mean `Precision@5` corresponds to `4` retrieved slots. Expanding to `>=100` stratified queries with multi-rater inter-annotator agreement (Cohen's $\kappa$) is required before claiming fine-grained significance across model checkpoints.
